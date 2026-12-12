@@ -1,4 +1,4 @@
-import { averageQuality, recommendedLevel } from '../core/progress/progress';
+import { averageQuality, overallProgress, recommendedLevel } from '../core/progress/progress';
 import { RHYTHM_LEVELS } from '../core/rhythm/cells';
 import { PITCH_LEVELS } from '../core/pitch/pools';
 import { INTERVAL_LEVELS } from '../core/interval/levels';
@@ -13,6 +13,7 @@ import {
   HarmonyIcon,
   IntervalIcon,
   KeysIcon,
+  Logo,
   MetronomeIcon,
   NoteIcon,
   ReadingIcon,
@@ -84,6 +85,10 @@ export function Home() {
   return (
     <div className="page">
       <section className="hero">
+        <p className="hero-brand">
+          <Logo size={32} />
+          {t.appName}
+        </p>
         <h1>{t.home.heroTitle}</h1>
         <p className="lead">{t.home.heroLead}</p>
         {data.settings.calibrationOffsetMs === null && (
@@ -111,6 +116,7 @@ export function Home() {
                   <h2>
                     <a href={`#/${m.route}`}>{title}</a>
                   </h2>
+                  {started && <ProgressRing value={overallProgress(prog, m.levels.length)} />}
                 </header>
                 <p className="module-text">{t.modules[m.key].home}</p>
                 <div className="module-meta">
@@ -131,7 +137,10 @@ export function Home() {
                         const p = prog?.[l.level];
                         const avg = averageQuality(p);
                         return (
-                          <li key={l.level} title={t.home.attempts(l.title[lang], p?.attempts ?? 0)}>
+                          <li
+                            key={l.level}
+                            title={t.home.attempts(l.title[lang], p?.attempts ?? 0)}
+                          >
                             <span className="pl-level">{l.level}</span>
                             <span className="pl-bar" aria-hidden="true">
                               <span style={{ width: `${Math.round((avg ?? 0) * 100)}%` }} />
@@ -171,5 +180,31 @@ export function Home() {
         </a>
       </section>
     </div>
+  );
+}
+
+/** Lit ring with the module's overall progress; the level list below has the details. */
+function ProgressRing({ value }: { value: number }) {
+  const r = 15;
+  const c = 2 * Math.PI * r;
+  const pct = Math.round(value * 100);
+  return (
+    <svg className="ring" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+      <circle className="ring-track" cx="20" cy="20" r={r} fill="none" strokeWidth="3.5" />
+      <circle
+        className="ring-value"
+        cx="20"
+        cy="20"
+        r={r}
+        fill="none"
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeDasharray={`${(c * pct) / 100} ${c}`}
+        transform="rotate(-90 20 20)"
+      />
+      <text className="ring-text" x="20" y="24" textAnchor="middle">
+        {pct}
+      </text>
+    </svg>
   );
 }

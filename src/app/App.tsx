@@ -25,6 +25,7 @@ import {
   NoteIcon,
   ReadingIcon,
   ScoreIcon,
+  Logo,
 } from './icons';
 
 // OSMD is large: load the MusicXML module only when needed.
@@ -83,6 +84,7 @@ function Shell() {
       </a>
       <aside className="sidebar">
         <a className="brand" href="#/">
+          <Logo size={28} />
           {t.appName}
         </a>
         <nav aria-label={t.nav.main} className="side-nav">

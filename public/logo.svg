@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d2130"/>
+      <stop offset="1" stop-color="#0b0c10"/>
+    </linearGradient>
+    <linearGradient id="lit" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7fe3f0"/>
+      <stop offset="1" stop-color="#8f9cff"/>
+    </linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3"/>
+    </filter>
+    <g id="note">
+      <ellipse cx="24" cy="45" rx="9" ry="6.6" transform="rotate(-22 24 45)"/>
+      <rect x="29.6" y="13" width="4.2" height="31" rx="2.1"/>
+      <path d="M31.7 13c1.5 7 13.3 9.4 12.4 21.5-1.6-5.6-6.4-9.2-12.4-9.8z"/>
+    </g>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="14.25" fill="none" stroke="#8f9cff" stroke-opacity="0.28" stroke-width="1.5"/>
+  <use href="#note" fill="#7fc8ff" opacity="0.75" filter="url(#glow)"/>
+  <use href="#note" fill="url(#lit)"/>
+</svg>

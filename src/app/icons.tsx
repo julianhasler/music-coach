@@ -147,3 +147,16 @@ export const GearIcon = () => (
     <circle cx="12" cy="12" r="2.6" />
   </NavSvg>
 );
+
+/** The app logo; decorative, the app name always sits next to it. */
+export function Logo({ size }: { size: number }) {
+  return (
+    <img
+      className="logo"
+      src={`${import.meta.env.BASE_URL}logo.svg`}
+      width={size}
+      height={size}
+      alt=""
+    />
+  );
+}

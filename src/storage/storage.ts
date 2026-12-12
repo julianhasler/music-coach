@@ -42,7 +42,7 @@ export function defaultData(): AppData {
       bpm: { rhythm: 80, musicxml: 80 },
       tapSound: true,
       measures: 2,
-      theme: 'system',
+      theme: 'dark',
     },
     progress: {},
     srs: {},

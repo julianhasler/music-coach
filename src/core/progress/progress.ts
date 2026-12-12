@@ -25,3 +25,11 @@ export function recommendedLevel(progress: ModuleProgress | undefined, maxLevel:
   }
   return maxLevel;
 }
+
+/** Module progress 0–1: mean quality over all levels, unpractised levels count as 0. */
+export function overallProgress(progress: ModuleProgress | undefined, levelCount: number): number {
+  if (levelCount <= 0) return 0;
+  let sum = 0;
+  for (let l = 1; l <= levelCount; l++) sum += averageQuality(progress?.[l]) ?? 0;
+  return sum / levelCount;
+}

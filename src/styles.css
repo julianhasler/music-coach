@@ -24,6 +24,9 @@
   --grade-on: #ffffff;
   --shadow-card: 0 1px 2px rgb(60 45 25 / 0.05), 0 8px 24px -16px rgb(60 45 25 / 0.18);
   --seg-active: var(--surface);
+  /* night-studio glow; 0 % keeps the light theme flat */
+  --glow-amt: 0%;
+  --glow-btn: 0%;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --r-sm: 8px;
   --radius: 10px;
@@ -86,56 +89,60 @@
   :root:not([data-theme='light']) {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    --bg: #131210;
-    --surface: #1d1b18;
-    --surface-2: #282521;
-    --fill: rgb(170 155 135 / 0.16);
-    --fill-strong: rgb(170 155 135 / 0.26);
-    --ink: #f2eee7;
-    --muted: #a29b90;
-    --line: rgb(210 195 175 / 0.14);
+    --bg: #0b0c10;
+    --surface: #14161c;
+    --surface-2: #1b1e26;
+    --fill: rgb(150 162 195 / 0.13);
+    --fill-strong: rgb(150 162 195 / 0.23);
+    --ink: #eef0f5;
+    --muted: #9ca2b0;
+    --line: rgb(180 192 225 / 0.12);
     --accent: #c9d2e8;
     --accent-hi: #e2e8f5;
     --accent-ink: #151a26;
     --accent-soft: rgb(201 210 232 / 0.12);
     --focus: rgb(201 210 232 / 0.5);
-    --notation-ink: #f2eee7;
+    --notation-ink: #eef0f5;
     --grade-exact: #66c493;
     --grade-ok: #eeac48;
     --grade-missed: #f07c66;
     --grade-wrong: #f07c66;
     --danger: #f07c66;
-    --grade-on: #131210;
-    --shadow-card: none;
-    --seg-active: #4a4640;
+    --grade-on: #0b0c10;
+    --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(180 192 225 / 0.08);
+    --glow-amt: 34%;
+    --glow-btn: 50%;
+    --seg-active: #363b48;
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  --bg: #131210;
-  --surface: #1d1b18;
-  --surface-2: #282521;
-  --fill: rgb(170 155 135 / 0.16);
-  --fill-strong: rgb(170 155 135 / 0.26);
-  --ink: #f2eee7;
-  --muted: #a29b90;
-  --line: rgb(210 195 175 / 0.14);
+  --bg: #0b0c10;
+  --surface: #14161c;
+  --surface-2: #1b1e26;
+  --fill: rgb(150 162 195 / 0.13);
+  --fill-strong: rgb(150 162 195 / 0.23);
+  --ink: #eef0f5;
+  --muted: #9ca2b0;
+  --line: rgb(180 192 225 / 0.12);
   --accent: #c9d2e8;
   --accent-hi: #e2e8f5;
   --accent-ink: #151a26;
   --accent-soft: rgb(201 210 232 / 0.12);
   --focus: rgb(201 210 232 / 0.5);
-  --notation-ink: #f2eee7;
+  --notation-ink: #eef0f5;
   --grade-exact: #66c493;
   --grade-ok: #eeac48;
   --grade-missed: #f07c66;
   --grade-wrong: #f07c66;
   --danger: #f07c66;
-  --grade-on: #131210;
-  --shadow-card: none;
-  --seg-active: #4a4640;
+  --grade-on: #0b0c10;
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.05), 0 0 0 1px rgb(180 192 225 / 0.08);
+  --glow-amt: 34%;
+  --glow-btn: 50%;
+  --seg-active: #363b48;
   color-scheme: dark;
 }
 
@@ -1851,4 +1858,87 @@ input[type='number'] {
 }
 .quiz-multi .btn {
   justify-self: center;
+}
+
+/* ---------- Night studio: module colours glow on the dark theme ----------
+   Every amount comes from --glow-amt / --glow-btn, which are 0 % in light. */
+main {
+  background: radial-gradient(
+      ellipse 90% 420px at 50% -140px,
+      color-mix(in srgb, var(--accent) var(--glow-amt), transparent),
+      transparent
+    )
+    no-repeat;
+}
+.module-card,
+.concept,
+.pieces-strip {
+  background-image: radial-gradient(
+    110% 70% at 0% 0%,
+    color-mix(in srgb, var(--accent) calc(var(--glow-amt) * 0.7), transparent),
+    transparent 65%
+  );
+}
+.app-tile {
+  box-shadow: 0 0 18px -2px color-mix(in srgb, var(--accent) var(--glow-btn), transparent);
+}
+.btn-primary,
+.level.is-active {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / calc(var(--glow-btn) * 0.5)),
+    0 6px 22px -8px color-mix(in srgb, var(--accent) var(--glow-btn), transparent);
+}
+.pl-bar span {
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) var(--glow-btn), transparent);
+}
+.tabbar {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+.tabbar a[aria-current='page'] .nav-icon {
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) var(--glow-btn), transparent));
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tabbar {
+    background: var(--surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* ---------- Logo and progress ring ---------- */
+.logo {
+  flex: 0 0 auto;
+  border-radius: 7px;
+}
+.hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 1.1rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+@media (min-width: 900px) {
+  .hero-brand {
+    display: none;
+  }
+}
+.ring {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+.ring-track {
+  stroke: var(--fill);
+}
+.ring-value {
+  stroke: var(--accent);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) var(--glow-btn), transparent));
+}
+.ring-text {
+  fill: var(--muted);
+  font-family: var(--font-rounded);
+  font-size: 11px;
+  font-weight: 600;
 }
