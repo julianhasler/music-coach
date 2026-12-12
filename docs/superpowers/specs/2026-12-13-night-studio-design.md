@@ -8,6 +8,7 @@
 - A faint "stage light" at the top of each module page in that module's colour.
 - Tactile press feedback on buttons, level chips and answer buttons (scale 0.97, under 160 ms, ease-out).
 - A small lit progress ring per module on the home cards (replaces nothing; sits beside the "practised / not yet" line).
+- A logo: a simple mark (a lit eighth note on a dark rounded square, like a glowing key) that works at 16 px. It is the browser-tab icon (favicon, plus an apple-touch icon), and it sits beside the "Music Coach" name in the sidebar and on top of the mobile home screen.
 - Night studio becomes the default for new users (theme default `dark`); stored choices are untouched.
 
 **Non-goals**
@@ -27,6 +28,7 @@
 - All colour through the existing tokens in `src/styles.css`: replace the dark token values, add `--glow-*` tokens built from the existing `--mod-*-dk` palette.
 - Glow is `radial-gradient` backgrounds and `box-shadow`, static; only `transform`/`opacity` animate.
 - The ring is a small SVG in the home module card, fed by the progress the card already shows.
+- The logo is one hand-written SVG (`public/logo.svg`), linked from `index.html` as the favicon and reused inline in the app shell; the apple-touch icon is a PNG rendered from it.
 - Change `theme: 'system'` default to `'dark'` in `src/storage/storage.ts` (no schema bump; default only).
 
 **Left to the builder:** exact tint values, within AA contrast; verify by screenshots in dark mode on mobile and desktop widths.
