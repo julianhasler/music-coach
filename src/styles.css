@@ -2050,3 +2050,37 @@ main {
     opacity: 0;
   }
 }
+
+/* Logo: settles in once on load, and the note swings when the brand link is hovered. */
+.logo {
+  transform-origin: 50% 80%;
+  animation: logo-in 520ms var(--ease-out) backwards;
+}
+@keyframes logo-in {
+  from {
+    opacity: 0;
+    transform: rotate(-14deg) scale(0.85);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .brand:hover .logo {
+    animation: logo-swing 480ms var(--ease-out);
+  }
+}
+@keyframes logo-swing {
+  30% {
+    transform: rotate(-10deg);
+  }
+  60% {
+    transform: rotate(6deg);
+  }
+  85% {
+    transform: rotate(-2deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo,
+  .brand:hover .logo {
+    animation: fade-in 200ms ease;
+  }
+}

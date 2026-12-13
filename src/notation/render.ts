@@ -156,6 +156,8 @@ export function renderExercise(
 
   const positions: NotePosition[] = [];
   const onsetPositions: NotePosition[] = [];
+  // gap between a plain barline and the first note slot of the next measure
+  const plainPad = new Stave(0, 0, 200).getNoteStartX();
   const perMeasure = measureTicks(ts);
   let onsetIndex = 0;
   const marks: { x: number; y: number; grade: NoteGrade }[] = [];
@@ -213,6 +215,15 @@ export function renderExercise(
     const noteStart = stave.getNoteStartX();
     const formatWidth = Math.max(40, x + w - noteStart - 14);
     new Formatter().joinVoices([voice]).format([voice], formatWidth);
+    // Space notes strictly by time, so a beat has the same width across the barline and
+    // the cursor moves at one speed. Inside a line the span runs to where the next
+    // measure's first note sits; the line's last measure ends at its barline.
+    const tcs = notes.map((n) => n.getTickContext());
+    const base = tcs[0]?.getX() ?? 0;
+    const lineEnd = col === inLine - 1;
+    const span = lineEnd ? x + w - noteStart - base : x + w + plainPad - noteStart;
+    const px = span / perMeasure;
+    tcs.forEach((tc, i) => tc.setX(base + (eventTicks[i]! - mi * perMeasure) * px));
     voice.draw(ctx, stave);
     beams.forEach((b) => b.setContext(ctx).draw());
     tuplets.forEach((t) => t.setContext(ctx).draw());
@@ -257,7 +268,7 @@ export function renderExercise(
     });
     positions.push({
       tick: (mi + 1) * perMeasure,
-      x: x + w - 6,
+      x: lineEnd ? x + w - 6 : noteStart + base + span + 6,
       y,
       height: LINE_HEIGHT - 30,
       line,
