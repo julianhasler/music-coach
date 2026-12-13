@@ -295,6 +295,7 @@ export const de = {
     tap: 'Mitklopfen',
     quiz: 'Fragen',
     loop: 'Schleife',
+    chordSymbols: 'Akkorde anzeigen',
     play: 'Abspielen',
     noQuestions: 'Zu diesem Stück kann ich keine Fragen stellen.',
     questionsAria: 'Fragen zum Stück',

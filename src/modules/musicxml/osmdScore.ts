@@ -1,14 +1,26 @@
 import {
+  AccidentalEnum,
+  ChordSymbolContainer,
+  ChordSymbolEnum,
   KeyEnum,
   KeyInstruction,
   OpenSheetMusicDisplay,
+  NoteEnum,
   Pitch as OsmdPitch,
   RhythmInstruction,
 } from 'opensheetmusicdisplay';
 import { midiNumber } from '../../core/model/pitch';
 import type { Alter, Pitch, Step, TimeSignature } from '../../core/model/types';
 import type { ScoreEntry } from '../../core/rhythm/musicxml';
-import type { PieceFacts, ScoreSlice } from '../../core/theory';
+import {
+  chordSymbol,
+  measureChords,
+  pieceKey,
+  type PieceFacts,
+  type ScoreSlice,
+  type TimedNote,
+} from '../../core/theory';
+import type { Lang } from '../../core/i18n';
 import type { Dict } from '../../app/i18n/de';
 
 type Texts = Dict['pieces'];
@@ -135,11 +147,8 @@ function toPitch(p: OsmdPitch): Pitch | null {
   return { step, alter: alter as Alter, octave: p.Octave + OsmdPitch.OctaveXmlDifference };
 }
 
-/**
- * Key, time and the sounding notes per cursor step (all parts, held notes included), first
- * pass only. Step numbers count iterator moves from the start, see moveCursorTo.
- */
-export function extractSlices(osmd: OpenSheetMusicDisplay): PieceFacts {
+/** Key signature, stated mode and time signature of the first measure. */
+function signature(osmd: OpenSheetMusicDisplay): Pick<PieceFacts, 'fifths' | 'mode' | 'time'> {
   const first = osmd.Sheet.SourceMeasures[0];
   const instructions =
     first?.FirstInstructionsStaffEntries.flatMap((e) => e?.Instructions ?? []) ?? [];
@@ -157,6 +166,16 @@ export function extractSlices(osmd: OpenSheetMusicDisplay): PieceFacts {
     timeIns && !timeIns.SynthesizedFromNoTimeSignature && (unit === 4 || unit === 8)
       ? { beats: timeIns.Rhythm.Numerator, beatUnit: unit }
       : null;
+
+  return { fifths: keyIns ? keyIns.Key : null, mode, time };
+}
+
+/**
+ * Key, time and the sounding notes per cursor step (all parts, held notes included), first
+ * pass only. Step numbers count iterator moves from the start, see moveCursorTo.
+ */
+export function extractSlices(osmd: OpenSheetMusicDisplay): PieceFacts {
+  const { fifths, mode, time } = signature(osmd);
 
   const cursor = osmd.cursor;
   cursor.reset();
@@ -187,7 +206,7 @@ export function extractSlices(osmd: OpenSheetMusicDisplay): PieceFacts {
     null,
   );
   return {
-    fifths: keyIns ? keyIns.Key : null,
+    fifths,
     mode,
     finalBass: bass && { step: bass.step, alter: bass.alter },
     time,
@@ -202,4 +221,85 @@ export function moveCursorTo(osmd: OpenSheetMusicDisplay, step: number): void {
   for (let k = 0; k < step && !cursor.Iterator.EndReached; k++) cursor.Iterator.moveToNext();
   cursor.show();
   cursor.update();
+}
+
+/** Every sounding note (all parts), first pass only, with start and end in whole notes. */
+function timedNotes(osmd: OpenSheetMusicDisplay): TimedNote[] {
+  const it = osmd.Sheet.MusicPartManager.getIterator(); // the cursor exists only after render()
+  const out: TimedNote[] = [];
+  let last = -1;
+  for (let guard = 0; !it.EndReached && guard < 100000; guard++) {
+    const ts = it.currentTimeStamp.RealValue;
+    if (ts < last - 1e-9) break; // a repeat jumped back
+    last = ts;
+    for (const ve of it.CurrentVoiceEntries) {
+      if (ve.IsGrace) continue;
+      for (const note of ve.Notes) {
+        const pitch = !note.isRest() && note.Pitch ? toPitch(note.Pitch) : null;
+        if (pitch) out.push({ pitch, start: ts, end: ts + note.Length.RealValue });
+      }
+    }
+    it.moveToNext();
+  }
+  return out;
+}
+
+/** Ours, so they can be taken out again; the file's own chord symbols stay. */
+const added = new WeakSet<ChordSymbolContainer>();
+
+/** True if the file brings its own chord symbols. */
+export function hasOwnChordSymbols(osmd: OpenSheetMusicDisplay): boolean {
+  return osmd.Sheet.SourceMeasures.some((m) =>
+    m.VerticalSourceStaffEntryContainers.some((v) =>
+      v.StaffEntries.some((e) => e?.ChordContainers.some((c) => !added.has(c))),
+    ),
+  );
+}
+
+/**
+ * Puts (or takes out) a chord symbol above the top staff at the start of each measure, or of
+ * each half where the harmony changes. Call render() afterwards.
+ */
+export function setChordSymbols(osmd: OpenSheetMusicDisplay, on: boolean, lang: Lang): void {
+  const measures = osmd.Sheet.SourceMeasures;
+  for (const m of measures)
+    for (const v of m.VerticalSourceStaffEntryContainers)
+      for (const e of v.StaffEntries)
+        if (e) e.ChordContainers = e.ChordContainers.filter((c) => !added.has(c));
+  if (on) {
+    const starts = measures.map((m) => m.AbsoluteTimestamp.RealValue);
+    const lastM = measures[measures.length - 1];
+    const end = lastM ? lastM.AbsoluteTimestamp.RealValue + lastM.Duration.RealValue : 0;
+    const notes = timedNotes(osmd);
+    const lastStart = Math.max(...notes.map((n) => n.start));
+    const finalBass = notes
+      .filter((n) => n.start <= lastStart + 1e-9 && n.end > lastStart + 1e-9)
+      .reduce<Pitch | null>(
+        (a, b) => (!a || midiNumber(b.pitch) < midiNumber(a) ? b.pitch : a),
+        null,
+      );
+    const { fifths, mode } = signature(osmd);
+    const key = pieceKey({ fifths, mode, finalBass });
+    for (const placed of measureChords(notes, starts, end, key)) {
+      const m = measures[placed.measure]!;
+      const offset = placed.start - m.AbsoluteTimestamp.RealValue;
+      const v = m.VerticalSourceStaffEntryContainers.find(
+        (c) => Math.abs(c.Timestamp.RealValue - offset) < 1e-6,
+      );
+      const entry = v?.StaffEntries.find((e) => !!e);
+      if (!entry) continue; // no note starts there (e.g. a held note)
+      const root = new OsmdPitch(NoteEnum.C, 1, AccidentalEnum.NONE); // unused: NumeralText wins
+      const c = new ChordSymbolContainer(
+        root,
+        ChordSymbolEnum.major,
+        root,
+        [],
+        osmd.EngravingRules,
+      );
+      c.NumeralText = chordSymbol(placed.chord, lang);
+      added.add(c);
+      entry.ChordContainers.push(c);
+    }
+  }
+  osmd.updateGraphic();
 }

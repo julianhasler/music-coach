@@ -295,6 +295,7 @@ export const en: Dict = {
     tap: 'Tap along',
     quiz: 'Questions',
     loop: 'Loop',
+    chordSymbols: 'Show chords',
     play: 'Play',
     noQuestions: 'I can’t ask any questions about this piece.',
     questionsAria: 'Questions about the piece',

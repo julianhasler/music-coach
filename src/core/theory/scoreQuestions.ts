@@ -60,16 +60,23 @@ function choice(
   };
 }
 
-function keyQuestion(facts: PieceFacts, rng: Rng, lang: Lang): Question | null {
+/** Key from the signature, the stated mode and the final bass; null when it stays open. */
+export function pieceKey(facts: Pick<PieceFacts, 'fifths' | 'mode' | 'finalBass'>): Key | null {
   const major = facts.fifths === null ? undefined : MAJOR_KEYS[facts.fifths + 7];
   if (!major) return null;
   const minor = relativeKey(major);
   const fb = facts.finalBass;
-  // without a mode, a final bass on neither tonic leaves the key open: better no question than a guess
+  // without a mode, a final bass on neither tonic leaves the key open: better no answer than a guess
   if (!facts.mode && fb && !sameName(fb, major.tonic) && !sameName(fb, minor.tonic)) return null;
   const isMinor = facts.mode ? facts.mode === 'minor' : !!fb && sameName(fb, minor.tonic);
-  const key = isMinor ? minor : major;
-  const other = isMinor ? major : minor;
+  return isMinor ? minor : major;
+}
+
+function keyQuestion(facts: PieceFacts, rng: Rng, lang: Lang): Question | null {
+  const key = pieceKey(facts);
+  if (!key) return null;
+  const isMinor = key.mode === 'minor';
+  const other = relativeKey(key);
   const pool = MAJOR_KEYS.map((k) => (isMinor ? relativeKey(k) : k)).map((k) => keyOption(k, lang));
   const options = shuffle(rng, [
     ...withDistractors(rng, keyOption(key, lang), pool, 2),

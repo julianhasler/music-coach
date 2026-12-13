@@ -23,8 +23,10 @@ import {
   extract,
   extractSlices,
   fileTempo,
+  hasOwnChordSymbols,
   loadFile,
   moveCursorTo,
+  setChordSymbols,
   voiceOptions,
   type ExtractedScore,
   type VoiceOption,
@@ -52,6 +54,8 @@ export default function MusicXmlModule() {
   const [score, setScore] = useState<ExtractedScore | null>(null);
   const [range, setRange] = useState<[number, number]>([1, 1]);
   const [loop, setLoop] = useState(false);
+  const [showChords, setShowChords] = useState(true);
+  const [ownChords, setOwnChords] = useState(false);
   const [mode, setMode] = useState<Mode>('listen');
   const [phase, setPhase] = useState<Phase>('idle');
   const [countdown, setCountdown] = useState<number | null>(null);
@@ -77,6 +81,17 @@ export default function MusicXmlModule() {
 
   useEffect(() => () => pb.current?.stop(), []);
 
+  // chord symbols follow the toggle and the language; hidden in the quiz, which asks for chords
+  const chordsOn = showChords && mode !== 'quiz' && !ownChords;
+  const sheetLoaded = !!score;
+  useEffect(() => {
+    const o = osmdRef.current;
+    if (!sheetLoaded || !o?.Sheet) return;
+    setChordSymbols(o, chordsOn, lang);
+    o.render();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run only on these inputs
+  }, [chordsOn, lang]);
+
   function osmd(): OpenSheetMusicDisplay {
     if (!osmdRef.current && hostRef.current) osmdRef.current = createOsmd(hostRef.current);
     return osmdRef.current!;
@@ -90,6 +105,9 @@ export default function MusicXmlModule() {
     try {
       const o = osmd();
       await load(o);
+      const own = hasOwnChordSymbols(o);
+      setOwnChords(own);
+      setChordSymbols(o, !own && showChords && mode !== 'quiz', lang);
       o.render();
       if (!o.cursor) o.enableOrDisableCursors(true);
       if (!o.cursor) throw new Error(t.pieces.noCursor);
@@ -433,6 +451,16 @@ export default function MusicXmlModule() {
             }}
           />
           {mode === 'listen' && <Toggle label={t.pieces.loop} checked={loop} onChange={setLoop} />}
+          {mode !== 'quiz' && !ownChords && (
+            <Toggle
+              label={t.pieces.chordSymbols}
+              checked={showChords}
+              onChange={(v) => {
+                stop();
+                setShowChords(v);
+              }}
+            />
+          )}
           {mode !== 'quiz' && (
             <div className="row">
               {phase === 'idle' ? (

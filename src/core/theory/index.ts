@@ -6,3 +6,4 @@ export * from './keyQuestions';
 export * from './readingQuestions';
 export * from './harmonyQuestions';
 export * from './scoreQuestions';
+export * from './chordSymbols';
