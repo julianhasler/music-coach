@@ -97,7 +97,7 @@ export const de = {
     },
   },
   home: {
-    heroTitle: 'Schritt für Schritt Noten lesen lernen',
+    heroTitle: 'Noten lesen auf einen Blick.',
     heroLead:
       'Rhythmus und Tonhöhe zuerst getrennt üben, dann zusammenführen. Jede Stufe bringt genau ein neues Konzept.',
     tipBefore: 'Tipp: Vor dem ersten Rhythmus-Training einmal ',

@@ -99,7 +99,7 @@ export const en: Dict = {
     },
   },
   home: {
-    heroTitle: 'Learn to read music, step by step',
+    heroTitle: 'Read music at a glance.',
     heroLead:
       'Practice rhythm and pitch separately first, then bring them together. Each level adds exactly one new concept.',
     tipBefore: 'Tip: before your first rhythm session, ',
