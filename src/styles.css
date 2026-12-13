@@ -1942,3 +1942,111 @@ main {
   font-size: 11px;
   font-weight: 600;
 }
+
+/* ---------- Motion: one-shot entrances and answer feedback ---------- */
+/* All on mount only; nothing loops. Reduced motion keeps fades, drops movement. */
+.page {
+  animation: rise-in 240ms var(--ease-out);
+}
+.module-card {
+  animation: rise-in 320ms var(--ease-out) backwards;
+}
+.module-card:nth-child(2) {
+  animation-delay: 40ms;
+}
+.module-card:nth-child(3) {
+  animation-delay: 80ms;
+}
+.module-card:nth-child(4) {
+  animation-delay: 120ms;
+}
+.module-card:nth-child(5) {
+  animation-delay: 160ms;
+}
+.module-card:nth-child(6) {
+  animation-delay: 200ms;
+}
+.module-card:nth-child(n + 7) {
+  animation-delay: 240ms;
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.ring-value {
+  animation: ring-fill 700ms var(--ease-out) 150ms backwards;
+}
+@keyframes ring-fill {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+.pl-bar span {
+  transform-origin: left center;
+  animation: bar-fill 600ms var(--ease-out) 150ms backwards;
+}
+@keyframes bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.feedback-line > * {
+  display: inline-block;
+  animation: rise-in 200ms var(--ease-out);
+}
+.answer.is-correct {
+  animation: answer-pop 260ms var(--ease-out);
+}
+.answer.is-wrong {
+  animation: answer-shake 300ms var(--ease-out);
+}
+@keyframes answer-pop {
+  40% {
+    transform: scale(1.06);
+  }
+}
+@keyframes answer-shake {
+  20% {
+    transform: translateX(-4px);
+  }
+  45% {
+    transform: translateX(3px);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+}
+.round-dot.is-right,
+.round-dot.is-wrong {
+  animation: dot-pop 240ms var(--ease-out);
+}
+@keyframes dot-pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page,
+  .module-card,
+  .feedback-line > * {
+    animation-name: fade-in;
+  }
+  .answer.is-correct,
+  .answer.is-wrong,
+  .round-dot.is-right,
+  .round-dot.is-wrong,
+  .pl-bar span,
+  .ring-value {
+    animation: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
