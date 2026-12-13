@@ -196,13 +196,14 @@ export function renderExercise(
     const eventTicks: number[] = [];
     m.events.forEach((e, ei) => {
       eventTicks.push(tick);
+      // stems default to black in VexFlow, so every note gets an explicit stem colour
+      let color = pal.ink;
       if (e.kind === 'note' && !e.tiedFromPrevious) {
         const g = opts.grades?.[onsetIndex];
-        if (g) {
-          const color = g === 'exact' ? pal.exact : g === 'ok' ? pal.ok : pal.missed;
-          notes[ei]!.setStyle({ fillStyle: color, strokeStyle: color });
-        }
+        if (g) color = g === 'exact' ? pal.exact : g === 'ok' ? pal.ok : pal.missed;
       }
+      const style = { fillStyle: color, strokeStyle: color };
+      notes[ei]!.setStyle(style).setStemStyle(style);
       tick += e.duration;
       if (e.kind === 'note' && !e.tiedFromPrevious) onsetIndex++;
     });

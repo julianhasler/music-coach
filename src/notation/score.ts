@@ -181,6 +181,9 @@ export function renderScore(
           n.setLedgerLineStyle({ ...style, lineWidth: 1.4 });
           // accidentals, dots and figures are modifiers, not style children
           n.getModifiers().forEach((mod) => mod.setStyle(style));
+        } else {
+          // stems default to black in VexFlow, invisible on the dark theme
+          n.setStemStyle({ fillStyle: pal.ink, strokeStyle: pal.ink });
         }
         return n;
       });
